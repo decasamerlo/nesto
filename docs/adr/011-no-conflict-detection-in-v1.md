@@ -40,7 +40,9 @@ It then emerged that the exposure is far smaller than it first appeared. ADR 001
 
 **1. Writes stay intent-shaped.** A coarse "update the whole node" use case, or a `PUT /nodes/{id}` accepting full node state from the client, puts the client's stale copy back on the write path and widens the window from milliseconds to minutes. Either change reopens this ADR and should pull option D in with it. The REST surface is not yet decided, so this is a live constraint on that decision, not a hypothetical.
 
-**2. A node created under a subtree being concurrently deleted can survive as a live orphan.** Knowingly accepted — see [#70](https://github.com/decasamerlo/nesto/issues/70). No write-path option closes it: conflict detection guards one row against another edit of the same row, and this anomaly spans two rows. The trigger to revisit is a second concurrent user, not a bigger tree.
+**2. A node created under a subtree being concurrently deleted can survive as a live orphan.** Knowingly accepted — see [#70](https://github.com/decasamerlo/nesto/issues/70). No write-path option closes it: conflict detection guards one row against another edit of the same row, and this anomaly spans two rows. The trigger to revisit is a second concurrent user, not a bigger tree. A node moved under such a subtree reaches the same state by the same path, and is accepted with it.
+
+Two more concurrent cases are accepted on the same grounds and to the same trigger, with no guard. Two moves that cross, A under B while B goes under A, can each pass the cycle rule and both commit, leaving two nodes under each other that no walk from the roots reaches ([#150](https://github.com/decasamerlo/nesto/issues/150)). And two creates that land under one parent at the same moment both append at the same `Position`, which storage tolerates and reads back in id order (ADR 001); a move computes its `Position` from the same kind of read, so it can collide the same way. The crossing moves and the two creates were probed on 2026-11-28 against Postgres 18.6, each write inside one `READ COMMITTED` transaction, with the cycle rule modelled as a walk up `parent_id`. Neither is closed by a transaction around the operation at that isolation, which is why [ADR 008](008-application-layer.md) opens none.
 
 ## Considered Options
 
@@ -61,3 +63,4 @@ Its cost is the port splitting `save` into `create` + `update`, a zero row count
 ## Amendments
 
 - **2026-10-06** — corrected: the table is `node`, per [database-naming.md](../conventions/database-naming.md), so the upsert guard reads `WHERE node.deleted_at IS NULL` ([#98](https://github.com/decasamerlo/nesto/pull/98)).
+- **2026-11-29** — recorded three more concurrent cases accepted for v1 under the second condition: a move under a subtree being deleted, two moves that cross, and two writes landing on one `Position`, named in [#76](https://github.com/decasamerlo/nesto/issues/76) ([#151](https://github.com/decasamerlo/nesto/pull/151)).
