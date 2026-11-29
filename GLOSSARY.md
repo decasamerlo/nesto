@@ -53,11 +53,11 @@ Relationship terms. A node's children are those nodes whose `parentId` points to
 _Avoid_: Sub-node, descendant
 
 **Ancestor** / **Subtree**:
-Transitive relationship terms layered on Child/Parent. A node's ancestors are its parent, that parent's parent, and so on up to the root. A node's subtree is the node itself plus everything below it. Rules are written against the subtree — the collective noun — rather than against a plural relation.
+Transitive relationship terms layered on Child/Parent. A node's ancestors are its parent, that parent's parent, and so on up to the root. A node's subtree is the node itself plus everything below it. Rules are written against the subtree — the collective noun — rather than against a plural relation. A node is never its own ancestor: a move never puts a node under itself or under another node of its own subtree.
 _Avoid_: Descendants, offspring, branch, lineage
 
 **Deleted**:
-A node is deleted when it carries a `deletedAt` instant. Deletion is soft — nothing is destroyed and there is no purge. Deleting a node stamps its whole subtree with the same instant, skipping any node that already carries one, so a node deleted on its own keeps its original stamp. Every read path excludes deleted nodes; only restore reaches them, through `findDeletedById`. A node may not be created under a deleted parent, and a node whose ancestor is deleted is not restored on its own.
+A node is deleted when it carries a `deletedAt` instant. Deletion is soft — nothing is destroyed and there is no purge. Deleting a node stamps its whole subtree with the same instant, skipping any node that already carries one, so a node deleted on its own keeps its original stamp. Every read path excludes deleted nodes; only restore reaches them, through `findDeletedById`. A node may not be created under a deleted parent, or moved under one, and a node whose ancestor is deleted is not restored on its own.
 _Avoid_: Removed, archived, inactive, trashed
 
 **Trash**:
