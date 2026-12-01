@@ -12,7 +12,7 @@ The mutator surface is about to grow (status transitions, dates, recurrence roll
 
 ## Decision
 
-`Node` is fully immutable. All fields are `final`; the constructor stays private; `create()` is the only factory for new nodes, and a new `reconstitute()` factory rebuilds persisted nodes from explicit timestamps. `rename()` and `changeDescription()` return new `Node` instances, stamping a fresh `updatedAt`; when the change is a no-op they return `this` and leave `updatedAt` untouched. All future mutators (move, status transitions, recurrence roll-over) follow the same pure-function shape.
+`Node` is fully immutable. All fields are `final`; the constructor stays private; `create()` is the only factory for new nodes, and a new `reconstitute()` factory rebuilds persisted nodes from explicit timestamps. `rename()` and `changeDescription()` return new `Node` instances, stamping a fresh `updatedAt`; when the change is a no-op they return `this` and leave `updatedAt` untouched. All future mutators (move, status transitions, recurrence roll-over) follow the same pure-function shape. Each mutator that changes the node builds its copy through `Node`'s private Lombok builder, `@Builder(toBuilder = true, access = AccessLevel.PRIVATE, builderMethodName = "")` on the private constructor, in its own chain ending `toBuilder()…updatedAt(now).build()`, while `create()` and `reconstitute()` call the constructor.
 
 The repository read methods may return the stored instances directly — no node-level defensive copies are needed. The existing list-level copy contract remains, and the shallow-snapshot caveat disappears by construction. `Node` gets `equals()`/`hashCode()` on `id` only (entity semantics). The write path stays replace-by-id `save()`, with last-write-wins accepted for now — optimistic locking is deferred until a real adapter with concurrent access exists.
 
@@ -23,3 +23,7 @@ The repository read methods may return the stored instances directly — no node
 - Persistence, when it arrives, keeps the immutable domain model separate from a mutable persistence model, mapped to/from `Node` via mappers — `reconstitute()` is the mapping target.
 - `updatedAt` can never go stale or be forgotten: every state change stamps it inside the pure function.
 - Concurrent writes resolve by last-write-wins until a `@Version`-style guard is added with the first real adapter.
+
+## Amendments
+
+- **2026-11-30** — recorded how a mutator builds its copy: through `Node`'s private Lombok builder, in a chain that stamps `updatedAt`, while `create()` and `reconstitute()` call the constructor, decided in [#135](https://github.com/decasamerlo/nesto/issues/135) ([#153](https://github.com/decasamerlo/nesto/pull/153)).
