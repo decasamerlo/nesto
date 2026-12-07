@@ -5,7 +5,7 @@ A personal list-of-lists app for capturing any hierarchical structure (todos, sh
 ## Language
 
 **Node**:
-The single domain entity in Nesto. A node has a name, plus an optional description, status, dates, and recurrence rule, a nullable parent, and a position among its siblings.
+The single domain entity in Nesto. A node has a name and a status, plus an optional description, dates, and recurrence rule, a nullable parent, and a position among its siblings.
 _Node mutations_: renaming a node or setting a value it already holds is a no-op; `updatedAt` is stamped only on effective change.
 _Avoid_: List, item, task, entry
 
@@ -22,13 +22,13 @@ An integer that orders siblings. Gaps are allowed, and a create or a move never 
 _Avoid_: Order, sort index, rank
 
 **Status**:
-An optional lifecycle state on a node: `OPEN`, `IN_PROGRESS`, or `DONE`. The matrix below is total — every transition is valid and none is ever rejected. Giving a status-less node a status is opt-in: the first mutation jumps straight to the chosen state rather than passing through `OPEN`. Leaving is equally free — a tracked node can return to untracked at any time.
+The lifecycle state every node carries: `UNTRACKED`, `OPEN`, `IN_PROGRESS`, or `DONE`. A new node starts `UNTRACKED`, and a status is never empty. The matrix below is total — every transition is valid and none is ever rejected. Giving an untracked node a status is opt-in: the first mutation jumps straight to the chosen state rather than passing through `OPEN`. Leaving is equally free — a tracked node can return to `UNTRACKED` at any time.
 
 Transition matrix:
 
 ```text
-FROM \ TO     untracked  OPEN  IN_PROGRESS  DONE
-untracked         ✓       ✓         ✓        ✓
+FROM \ TO     UNTRACKED  OPEN  IN_PROGRESS  DONE
+UNTRACKED         ✓       ✓         ✓        ✓
 OPEN              ✓       ✓         ✓        ✓
 IN_PROGRESS       ✓       ✓         ✓        ✓
 DONE              ✓       ✓         ✓        ✓
@@ -45,7 +45,7 @@ An optional schedule attached to a node. It defines a recurring cycle that perio
 _Avoid_: Repeating, schedule, template
 
 **Status summary**:
-An aggregate computed from a node's children on each read: counts of DONE, IN_PROGRESS, OPEN, and untracked (status-less) nodes. Never stored.
+An aggregate computed from a node's children on each read: counts of DONE, IN_PROGRESS, OPEN, and UNTRACKED nodes. Never stored.
 _Avoid_: Roll-up, aggregate status
 
 **Child** / **Parent**:

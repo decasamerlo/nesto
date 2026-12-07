@@ -8,7 +8,7 @@ Each rule below was found by a mutant that survived a green suite.
 
 ## A comparison guards only the fields the fixture populates
 
-`usingRecursiveComparison()` looks like it covers everything. It covers what is there. If every node in a suite is built by a factory that leaves `status` null, then a comparison of two such nodes checks `null` against `null` on that field, in every test, forever.
+`usingRecursiveComparison()` looks like it covers everything. It covers what is there. If every node in a suite is built by a factory that leaves `status` at its default, then a comparison of two such nodes checks the default against itself on that field, in every test, forever.
 
 The failing case: soft delete rebuilds a node to stamp `deletedAt`. Dropping `status` and `completedAt` from that rebuild kept the whole suite green, because the only test asserting "restored to exact prior state" compared nodes that had never carried either field.
 
