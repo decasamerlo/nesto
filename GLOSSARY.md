@@ -40,6 +40,10 @@ _Avoid_: State, workflow, phase
 The instant a node's status became `DONE`, held in `completedAt`. Set on any transition into `DONE` and cleared on any transition out of it, so a node carries at most one completion time and never a stale one. A node that has never been `DONE` has none. No record of past completions is kept anywhere — clearing discards the instant, and nothing else retains it.
 _Avoid_: Finished at, closed at, done date
 
+**Due date**:
+The instant by which a node is meant to be done, held in `dueDate`. A node carries at most one, and may carry none. It is an instant, not a calendar day: a client that offers a day picker chooses the instant. Any instant is accepted, a past one included, and nothing stores or derives "overdue": a reader compares the due date with its own clock.
+_Avoid_: Deadline, due day, expiry
+
 **Recurrence**:
 An optional schedule attached to a node. It defines a recurring cycle that periodically resets the node's status to OPEN and recomputes its dates.
 _Avoid_: Repeating, schedule, template
