@@ -35,7 +35,7 @@ An operation names the role itself, so a role-named constant says it twice — a
 
 A clock reading resists a role name, because it rarely maps to one field: an instant passed to a creation factory becomes both `createdAt` and `updatedAt`, and one passed to a status transition becomes both `updatedAt` and `completedAt`. Naming it after either is wrong half the time.
 
-**In practice:** a file that builds its state only through operations needs no role-named constants at all. A file that injects state directly needs both kinds, and which is which follows the table.
+**In practice:** a file that builds its state only through operations needs no role-named constants at all. A file that injects state directly needs both kinds, and which is which follows the table. A value an operation sets, handed as its argument, is labelled by the operation, so any fixture constant distinct from the other values in play serves there, whatever role its name gives: `withDueDate(Optional.of(CREATED_AT), LATER)` is a due date at the creation instant.
 
 ## A value asserted inside text needs a shape no wording has
 
