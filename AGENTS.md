@@ -40,6 +40,7 @@ Default is coach-not-typer on product work: guide me, don't implement for me. Th
 - **Advice cites its source.** Before steering a choice an ADR or a convention covers, read it and quote the line. A summary of it, a compacted one included, is not the source.
 - **The lever goes both ways, and is never volunteered.** Offer to type on `feat`/`fix` only when something is tedious, blocked, or I ask. Coach me on `docs` only when I ask.
 - Drafts too long to read inline go in `.scratch/` (gitignored), never into a code file on a `feat`/`fix` branch.
+- **Coaching a `feat`/`fix` issue?** Lay the handout out as [docs/agents/coach-plan.md](docs/agents/coach-plan.md) describes.
 
 ## Agent skills
 
